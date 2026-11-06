@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 assert PROPS['updateJson'] == UPDATE_URL
 feed = json.loads((OUT / 'update.json').read_text())
 assert feed == manifest()
-assert isinstance(feed['versionCode'], int) and feed['versionCode'] > 10004
+assert isinstance(feed['versionCode'], int) and feed['versionCode'] > 11000
 assert feed['version'] == VERSION
 assert feed['zipUrl'].endswith('/' + VERSION + '/' + STEM + '.zip')
 assert feed['changelog'].endswith('/' + VERSION + '/RELEASE-NOTES.md')

@@ -77,17 +77,20 @@ exit 6
     record('Real keybox pipeline preserves active keys on download, decoding and XML/crypto validation failure; validated success installs atomically with private permissions')
 
 for entry in json.loads((ROOT / 'docs/NATIVE-RELOCATION.json').read_text()):
-    original = (ROOT / 'upstream/integrity-box-v45-archive' / entry['path']).read_bytes()
+    original = (ROOT / 'upstream/integrity-box-v46-archive' / entry['path']).read_bytes()
     relocated = (ROOT / 'module' / entry['path']).read_bytes()
     assert hashlib.sha256(original).hexdigest() == entry['original_sha256']
     assert hashlib.sha256(relocated).hexdigest() == entry['relocated_sha256']
     assert original.replace(b'/data/adb/modules/playintegrityfix', b'/data/adb/modules/halloweenedition') == relocated
-record('All three native ABI libraries come from official v45, with only fixed-width module-path relocation')
+record('All three native ABI libraries come from official v46, with only fixed-width module-path relocation')
+original_dex = ROOT / 'upstream/integrity-box-v46-archive/classes.dex'
+assert (ROOT / 'module/classes.dex').read_bytes() == original_dex.read_bytes()
+record('Bundled DEX matches the v46 release and accompanies the three v46 native payloads')
 assert not (ROOT / 'module/legacy').exists(); record('No v44 legacy native payload remains installed')
 print(json.dumps(RESULTS, indent=2))
 (ROOT / 'docs/DOWNLOAD-TEST-RESULTS.json').write_text(json.dumps(RESULTS, indent=2) + '\n')
 
-# Execute the actual v45 action sequence with isolated stage implementations.
+# Execute the actual v46 action sequence with isolated stage implementations.
 with tempfile.TemporaryDirectory(prefix='forever-action-') as tmp:
     t=Path(tmp); mod=t/'module'; (mod/'webroot/common_scripts').mkdir(parents=True)
     trace=t/'trace'
@@ -106,5 +109,5 @@ with tempfile.TemporaryDirectory(prefix='forever-action-') as tmp:
         assert ('ACTION COMPLETED SUCCESSFULLY' in run.stdout)==(stage=='none')
         if stage=='download_keybox': assert 'fingerprint' not in trace.read_text()
         if stage=='fingerprint': assert 'restart_google_services' not in trace.read_text()
-record('Actual v45 action stops on failed download, fingerprint, target or patch stage and never reports false completion')
+record('Actual v46 action stops on failed download, fingerprint, target or patch stage and never reports false completion')
 (ROOT/'docs/DOWNLOAD-TEST-RESULTS.json').write_text(json.dumps(RESULTS,indent=2)+'\n')

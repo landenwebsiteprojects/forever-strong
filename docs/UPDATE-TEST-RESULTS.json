@@ -1,7 +1,7 @@
 {
   "result": "PASS",
-  "version": "v1.1",
-  "versionCode": 11000,
+  "version": "v1.2",
+  "versionCode": 12000,
   "tests": [
     "Native manager schema and HTTPS update endpoint",
     "Feed version and ZIP metadata match exactly",

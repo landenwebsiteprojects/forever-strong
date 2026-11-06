@@ -21,7 +21,7 @@ def package(base,dest,exclude=()):
             z.writestr(i,p.read_bytes())
 package(mod,OUT/(STEM+'.zip'))
 package(ROOT,OUT/(STEM+'-Source.zip'),('.git','.source-upload','node_modules','__pycache__'))
-for n in ['README.md','docs/BUILD-AND-TEST-REPORT.md','CHANGELOG.md','ATTRIBUTION.md','docs/FOREVER-STRONG-UI-REPORT.md','docs/ROOT-COMPATIBILITY-REPORT.md','docs/RELEASE-NOTES.md','docs/V1.1-VALIDATION.md']:
+for n in ['README.md','docs/BUILD-AND-TEST-REPORT.md','CHANGELOG.md','ATTRIBUTION.md','docs/FOREVER-STRONG-UI-REPORT.md','docs/ROOT-COMPATIBILITY-REPORT.md','docs/RELEASE-NOTES.md','docs/V46-PROVENANCE.json']:
     import shutil
     p=ROOT/n
     if p.exists():shutil.copy2(p,OUT/p.name)

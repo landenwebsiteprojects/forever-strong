@@ -36,12 +36,15 @@ fi
 
 log "Using resetprop: $RESETPROP"
 
-# Always set static default props
+# Set static defaults and retain a valid platform AVB version.
 "$RESETPROP" ro.boot.vbmeta.size "4096"
 "$RESETPROP" ro.boot.vbmeta.hash_alg "sha256"
-"$RESETPROP" ro.boot.vbmeta.avb_version "2.0"
 "$RESETPROP" ro.boot.vbmeta.device_state "locked"
-log "Set static VBMeta props: size=4096, hash_alg=sha256, avb_version=2.0, device_state=locked"
+ORIGINAL_AVB=$(getprop ro.boot.vbmeta.avb_version)
+case "$ORIGINAL_AVB" in
+    ''|2.0) "$RESETPROP" ro.boot.vbmeta.avb_version "1.3";;
+    *) log "Preserved platform AVB version: $ORIGINAL_AVB";;
+esac
 
 # Handle hash
 if [ ! -s "$HASH_FILE" ]; then

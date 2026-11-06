@@ -1,11 +1,11 @@
 #!/system/bin/sh
 SKIPUNZIP=0
-ui_print 'Initializing ForeverStrong v1.1'
+ui_print 'Initializing ForeverStrong v1.2'
 [ "$BOOTMODE" = true ] || abort 'Install through Magisk/Kitsune, KernelSU or APatch Manager while Android is running.'
 ui_print 'Checking device environment'
 [ "$API" -ge 29 ] || abort 'Android 10 (API 29) or later is required.'
 case "$ARCH" in
-    arm64) HE_ABI=arm64-v8a;; arm) HE_ABI=armeabi-v7a;; x64) HE_ABI=x86_64;; x86) abort "Integrity Box v45 no longer provides a 32-bit x86 Zygisk engine.";;
+    arm64) HE_ABI=arm64-v8a;; arm) HE_ABI=armeabi-v7a;; x64) HE_ABI=x86_64;; x86) abort "Integrity Box v46 no longer provides a 32-bit x86 Zygisk engine.";;
     *) abort "Unsupported architecture: $ARCH";;
 esac
 STATE=/data/adb/halloweenedition
@@ -57,7 +57,7 @@ ui_print 'Preparing core components'
 SOURCE="$OLD"
 [ -f "$SOURCE/module.prop" ] || SOURCE=/data/adb/modules/playintegrityfix
 if [ -d "$SOURCE" ]; then
-    for f in custom.pif.prop custom.pif.json pif.prop pif.json apps.txt app_profile.prop stop skippersistprop skipdelprop; do
+    for f in custom.pif.prop custom.pif.prop.bak custom.pif.json pif.prop pif.json apps.txt app_profile.prop stop skippersistprop skipdelprop; do
         if [ -f "$SOURCE/$f" ] && [ ! -L "$SOURCE/$f" ]; then cp -p "$SOURCE/$f" "$MODPATH/$f" || abort "Cannot retain $f"; fi
     done
     [ ! -d "$SOURCE/system" ] || cp -a "$SOURCE/system" "$MODPATH/" || abort 'Cannot preserve app replacement settings.'
@@ -75,6 +75,9 @@ if [ ! -f "$TS/target.txt" ]; then cp "$MODPATH/tricky/target.txt" "$TS/target.t
 if [ ! -e "$BOX/pixelify" ] && [ ! -e "$BOX/legacy" ] && [ ! -e "$BOX/advanced" ] && [ ! -e "$BOX/wipe" ]; then
     if [ "$API" -ge 33 ]; then touch "$BOX/pixelify"; else touch "$BOX/legacy"; fi
     touch "$BOX/safemode" "$BOX/noredirect" "$BOX/PIF/skip_json" "$BOX/PIF/skip_key"
+    if [ ! -e "$BOX/blacklist.txt" ]; then
+        cp "$MODPATH/toolkit/blacklist.txt" "$BOX/blacklist.txt" || abort 'Cannot install default blacklist.'
+    fi
 fi
 [ -e "$BOX/hash.txt" ] || touch "$BOX/hash.txt"
 ui_print 'Integrating module services'

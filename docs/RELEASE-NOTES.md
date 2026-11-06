@@ -1,15 +1,10 @@
-# ForeverStrong v1.1
+# ForeverStrong v1.2
 
-Combines **Integrity Box v45 by MeowDump** and **Tricky Store OSS v3.1.0 by beakthoven** in one module. The shared charcoal and orange interface and existing module ID are retained.
+ForeverStrong combines **Integrity Box v46 by MeowDump** and **Tricky Store OSS v3.1.0 by beakthoven** in one root module with the existing ForeverStrong WebUI.
 
-- Uses the verified official Integrity Box v45 release, including its ARM/ARM64/x86_64 native engine and reworked shell backend, fingerprint and profile fixes. Legacy 32-bit x86 installation is no longer supported by v45.
-- Downloads automatically try the next available tool after a failure. The download path has bounded timeouts, preserves TLS verification, and reports hostname-resolution failures explicitly. A supported curl/BusyBox combination can retry GitHub with per-request DNS answers without changing Android's global DNS.
-- Repair reports failed keybox/fingerprint stages instead of reporting overall success. Downloaded keyboxes are validated and atomically installed; failed downloads or validation preserve the active keybox. Existing target scopes, patch configuration and OSS app keys remain under the integration's preservation rules.
-- Adds the standard `updateJson` feed. After installing v1.1 once, supported root managers can discover subsequent published ForeverStrong releases and offer Update. The user chooses installation and reboots. Availability of checks or notifications depends on the manager and its settings.
-- Future releases are built and tested automatically when versioned changes are pushed to `main`. The complete ZIP, source, checksums, notes and update feed are published together after validation passes. Increase both `version` and `versionCode` for each release. Ordinary source edits alone do not change the installed version.
+- Bundles the official v46 DEX and ARM64, ARMv7 and x86_64 native engine. The native filesystem paths are relocated to the existing ForeverStrong module ID.
+- Updates bundled fingerprint defaults and profile migration and incorporates v46's fixes for AVB version handling and filtering init-managed properties out of the generated system.prop.
+- Preserves the existing Repair transport, bundled Tricky Store OSS integration, shared configuration, and appearance. This release uses the ForeverStrong WebUI and installer. The standalone upstream UI, updater and external companion setup are outside the integrated release.
+- Increases the version code to 12000. A supported root manager can offer the update after the validated release and its update feed are published.
 
-Install this module ZIP over the existing ForeverStrong module, then reboot. Do not install the standalone Integrity Box ZIP alongside ForeverStrong. Shared configuration and the existing module identity are retained.
-
-Host checks use isolated fixtures and mocked Android services. This release is not a claim of real-phone boot/injection validation or a successful Play Integrity verdict. A network that cannot resolve or reach the required hosts can still prevent repair; the module reports that failure rather than claiming success.
-
-Future upstream security patches, bug fixes and compatibility improvements are planned.
+The v46 release upgrade has no verified effect on the reported Basic-only Play Integrity verdict. Boot, injection and integrity verdicts still require validation on a rooted phone.

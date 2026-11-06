@@ -1,20 +1,20 @@
 [
   {
     "path": "zygisk/armeabi-v7a.so",
-    "occurrences": 8,
-    "original_sha256": "b0f26c0f9447146615a43e81505c82898a6a2cba2023412476f5d30518e570f2",
-    "relocated_sha256": "5bd5f166bfc32e2824bc382a1c4e723391adb171864a82f89c2cb74f26e6695d"
+    "occurrences": 9,
+    "original_sha256": "467b2ea18ce78e8f655858887f54efa3838467d1cd1b6f6260c3d514769d870e",
+    "relocated_sha256": "313c82c4f9c76c88e7627d4a30b689360f3423ea59ba63b32d9b2de9639ddd9f"
   },
   {
     "path": "zygisk/arm64-v8a.so",
-    "occurrences": 8,
-    "original_sha256": "087347df6c5a9f29fb8e586bd4312d8e086f075d432d03550ff92cbd94667f4c",
-    "relocated_sha256": "6a8b046c2d9f29bfb3afd99415f45a6d50ac5a0a9d2a23aafb35026e49a59bf1"
+    "occurrences": 9,
+    "original_sha256": "0c3d836fff946b44e95404c0737db080147161c9a65ca9bd6ff3aa4539f6b74b",
+    "relocated_sha256": "22c5736acf0711bfc11983c687644817def1abfad213790210135d94e3f39f93"
   },
   {
     "path": "zygisk/x86_64.so",
-    "occurrences": 8,
-    "original_sha256": "dc34391d51591a8893bbcac7b99608b98d30692b4db8dfe1507242104f2de9ac",
-    "relocated_sha256": "241f82760ac3500e9cae1567e4a71dd5ab671d09e9715ce7083574c71409392c"
+    "occurrences": 9,
+    "original_sha256": "3d9d8823489260a57860c028e0e5d0e11cd71b6b6094996db98d82f2dd819648",
+    "relocated_sha256": "1cf21de7d3f919d02430c6d9b620237e3ff6dbcae6f9b2a35a3ce488cb4f5d00"
   }
 ]

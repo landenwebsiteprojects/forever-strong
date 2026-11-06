@@ -1,10 +1,10 @@
 id=halloweenedition
 name=ForeverStrong
-version=v1.1
-versionCode=11000
-build=v45-r1
+version=v1.2
+versionCode=12000
+build=v46-r1
 author=ForeverStrong integration; Integrity Box: MeowDump; Tricky Store OSS: beakthoven
-description=A root module combining Integrity Box v45 by MeowDump and Tricky Store OSS v3.1.0 by beakthoven, with a shared charcoal and orange WebUI. Reboot after installation.
+description=A root module combining Integrity Box v46 by MeowDump and Tricky Store OSS v3.1.0 by beakthoven, with a shared charcoal and orange WebUI. Reboot after installation.
 webui=true
 banner=webroot/assets/dashboard.jpeg
 updateJson=https://github.com/landenwebsiteprojects/forever-strong/releases/latest/download/update.json

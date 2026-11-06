@@ -3,7 +3,7 @@ BOX="/data/adb/Box-Brain"
 LOGZ="/data/adb/Box-Brain/Integrity-Box-Logs/move.log"
 LOG_FILE="/data/adb/Box-Brain/Integrity-Box-Logs/action.log"
 
-# Truncate per-run logs once at startup instead of inside every logger
+# Initialize log files without clearing prior entries.
 mkdir -p "$RECORD"
 for _f in denylist.log lineage.log patch.log boot.log; do
     touch "$RECORD/$_f"
@@ -55,7 +55,7 @@ update_module_description() {
   [ -z "$INIT_SDK" ] && INIT_SDK="Unknown"
 
   # Build description
-  DESC="𝘾𝙪𝙧𝙧𝙚𝙣𝙩 𝙎𝙥𝙤𝙤𝙛𝙞𝙣𝙜 𝙄𝙙𝙚𝙣𝙩𝙞𝙩𝙮: $MODEL ($DEVICE) | InitSDK: $INIT_SDK"
+  DESC="Current spoofing identity: $MODEL ($DEVICE) | InitSDK: $INIT_SDK"
 
   # Backup original properties
   [ ! -f "$BAK" ] && "$bb" cp "$PROP" "$BAK"
@@ -528,7 +528,7 @@ add_pkg() {
 }
 
 print_header() {
-  printf '\nForeverStrong v1.1 | Integrity Box v45 + Tricky Store OSS v3.1.0\n\n'
+  printf '\nForeverStrong v1.2 | Integrity Box v46 + Tricky Store OSS v3.1.0\n\n'
 }
 
 log_step() {

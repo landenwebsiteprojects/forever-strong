@@ -32,7 +32,7 @@ DIR=$(dirname "$(readlink -f "$DIR")");
 item() { printf ' ✦ %s\n' "$*"; }
 die() { printf ' ✖ %s\n' "$*" >&2; exit 1; }
 die_bb() { die "$@, install busybox"; }
-warn() { printf ' 😭 %s\n' "$*" >&2; }
+warn() { printf ' 😭 %s\n' "$*"; }
 
 
 # All downloads use the same bounded, unconditional fallback chain.
@@ -98,12 +98,47 @@ if [ "$DIR" = /data/adb/modules/halloweenedition ]; then
 fi;
 cd "$DIR";
 
+
 SPOOF_APPS=""
-for CONFIG_FILE in "$DIR/../custom.pif.prop" "$DIR/custom.pif.prop" /data/adb/modules/halloweenedition/custom.pif.prop; do
-  if [ -f "$CONFIG_FILE" ]; then
-    SPOOF_APPS=$(sed -n 's/^[[:space:]]*spoofApps[[:space:]]*=[[:space:]]*\([01]\)[[:space:]]*$/\1/p' "$CONFIG_FILE" | head -n 1)
-    [ -n "$SPOOF_APPS" ] && break
-  fi
+SPOOF_VENDING_SDK=""
+SPOOF_SIGNATURE=""
+SPOOF_PROVIDER=""
+SPOOF_PATCH=""
+SPOOF_PHOTOS=""
+
+for CONFIG_FILE in \
+  /data/adb/modules/halloweenedition/custom.pif.prop \
+  /data/adb/modules/halloweenedition/custom.pif.prop.bak \
+  "$DIR/../custom.pif.prop" \
+  "$DIR/../custom.pif.prop.bak" \
+  "$DIR/custom.pif.prop" \
+  "$DIR/custom.pif.prop.bak"; do
+  [ -f "$CONFIG_FILE" ] || continue
+
+  while IFS='=' read -r KEY VALUE; do
+    KEY=$(printf '%s' "$KEY" | tr -d '[:space:]')
+    VALUE=$(printf '%s' "$VALUE" | tr -d '[:space:]')
+    case "$VALUE" in
+      0|1) ;;
+      *) continue ;;
+    esac
+
+    case "$KEY" in
+      spoofApps) [ -n "$SPOOF_APPS" ] || SPOOF_APPS="$VALUE" ;;
+      spoofVendingSdk) [ -n "$SPOOF_VENDING_SDK" ] || SPOOF_VENDING_SDK="$VALUE" ;;
+      spoofSignature) [ -n "$SPOOF_SIGNATURE" ] || SPOOF_SIGNATURE="$VALUE" ;;
+      spoofProvider) [ -n "$SPOOF_PROVIDER" ] || SPOOF_PROVIDER="$VALUE" ;;
+      spoofPatch) [ -n "$SPOOF_PATCH" ] || SPOOF_PATCH="$VALUE" ;;
+      spoofPhotos) [ -n "$SPOOF_PHOTOS" ] || SPOOF_PHOTOS="$VALUE" ;;
+    esac
+  done < "$CONFIG_FILE"
+
+  [ -n "$SPOOF_APPS" ] &&
+  [ -n "$SPOOF_VENDING_SDK" ] &&
+  [ -n "$SPOOF_SIGNATURE" ] &&
+  [ -n "$SPOOF_PROVIDER" ] &&
+  [ -n "$SPOOF_PATCH" ] &&
+  [ -n "$SPOOF_PHOTOS" ] && break
 done
 
 item "Fetching Pixel device list...";
@@ -210,7 +245,6 @@ case $DEVICE in
   cubs|grizzly|kodiak|yogi) DEVICE_INITIAL_SDK_INT=37;; # Pixel 11 Series
   *) DEVICE_INITIAL_SDK_INT=37;;
 esac;
-#printf '\n';
 
 printf '\n';
 item "Building Pixel config...";
@@ -231,7 +265,7 @@ done
 
 if [ -f "$MIGRATE" ]; then
   item "Generating custom config..."
-  # Preserve the existing main config; migrate.sh backs it up if present.
+  # Preserve the existing main config
   rm -f pif.json custom.pif.json
   sh "$MIGRATE" -i -f pif.prop custom.pif.prop || die "Migration to custom.pif.prop failed"
 
@@ -246,18 +280,26 @@ if [ -f "$MIGRATE" ]; then
     [ -s "$TMP_CONFIG" ] || die "Could not extract build fields from migrated config"
     mv -f "$TMP_CONFIG" custom.pif.prop
 
+
+    if [ -z "$SPOOF_APPS" ]; then
+      SPOOF_APPS=0
+      [ "$MODE" != pixelify ] || SPOOF_APPS=1
+    fi
+    [ -n "$SPOOF_VENDING_SDK" ] || SPOOF_VENDING_SDK=0
+    [ -n "$SPOOF_SIGNATURE" ] || SPOOF_SIGNATURE=0
+    [ -n "$SPOOF_PROVIDER" ] || SPOOF_PROVIDER=0
+    [ -n "$SPOOF_PATCH" ] || SPOOF_PATCH=1
+    [ -n "$SPOOF_PHOTOS" ] || SPOOF_PHOTOS=0
+
     case "$MODE" in
       pixelify)
-        [ -n "$SPOOF_APPS" ] || SPOOF_APPS=1
-        printf '\n# Configuration\nspoofBuild=1\nspoofProps=1\nspoofPixel=1\nspoofApps=%s\nspoofVendingFinger=1\nspoofProvider=0\nspoofSignature=0\nspoofVendingSdk=0\nverboseLogs=0\n' "$SPOOF_APPS" >> custom.pif.prop
+        printf '\n# Configuration\nspoofBuild=1\nspoofProps=1\nspoofPixel=1\nspoofApps=%s\nspoofPhotos=%s\nspoofPatch=%s\nspoofVendingFinger=1\nspoofProvider=%s\nspoofSignature=%s\nspoofVendingSdk=%s\nverboseLogs=0\n' "$SPOOF_APPS" "$SPOOF_PHOTOS" "$SPOOF_PATCH" "$SPOOF_PROVIDER" "$SPOOF_SIGNATURE" "$SPOOF_VENDING_SDK" >> custom.pif.prop
         ;;
       advanced)
-        [ -n "$SPOOF_APPS" ] || SPOOF_APPS=0
-        printf '\n# Configuration\nspoofBuild=1\nspoofProps=1\nspoofPixel=0\nspoofApps=%s\nspoofVendingFinger=1\nspoofProvider=0\nspoofSignature=0\nspoofVendingSdk=0\nverboseLogs=0\n' "$SPOOF_APPS" >> custom.pif.prop
+        printf '\n# Configuration\nspoofBuild=1\nspoofProps=1\nspoofPixel=0\nspoofApps=%s\nspoofPhotos=%s\nspoofPatch=%s\nspoofVendingFinger=1\nspoofProvider=%s\nspoofSignature=%s\nspoofVendingSdk=%s\nverboseLogs=0\n' "$SPOOF_APPS" "$SPOOF_PHOTOS" "$SPOOF_PATCH" "$SPOOF_PROVIDER" "$SPOOF_SIGNATURE" "$SPOOF_VENDING_SDK" >> custom.pif.prop
         ;;
       legacy)
-        [ -n "$SPOOF_APPS" ] || SPOOF_APPS=0
-        printf '\n# Configuration\nspoofBuild=1\nspoofProps=1\nspoofPixel=0\nspoofApps=%s\nspoofVendingFinger=0\nspoofProvider=0\nspoofSignature=0\nspoofVendingSdk=0\nverboseLogs=0\n' "$SPOOF_APPS" >> custom.pif.prop
+        printf '\n# Configuration\nspoofBuild=1\nspoofProps=1\nspoofPixel=0\nspoofApps=%s\nspoofPhotos=%s\nspoofPatch=%s\nspoofVendingFinger=0\nspoofProvider=%s\nspoofSignature=%s\nspoofVendingSdk=%s\nverboseLogs=0\n' "$SPOOF_APPS" "$SPOOF_PHOTOS" "$SPOOF_PATCH" "$SPOOF_PROVIDER" "$SPOOF_SIGNATURE" "$SPOOF_VENDING_SDK" >> custom.pif.prop
         ;;
       wipe) ;;
     esac
@@ -270,8 +312,7 @@ if [ -f "$MIGRATE" ]; then
     } >> custom.pif.prop
 
     if [ ! -f "$PIF_DIR/skip_json" ]; then
-      # Export only canonical build fields, in their existing order.
-      # The generated-by comment is JSONC; no config or system properties are exported.
+      # Export only canonical build fields
       {
         printf '{\n'
         printf '  // Generated by Integrity Box on %s\n' "$RUN_DATE"
@@ -323,5 +364,11 @@ if [ "$DIR" = /data/adb/modules/halloweenedition/autopif4 ]; then
   fi
 fi
 
-[ "$DEVICE_INITIAL_SDK_INT" -gt 35 ] && warn "This Fingerprint may require RKP keybox to pass integrity";
+if [ "$DEVICE_INITIAL_SDK_INT" -gt 35 ]; then
+    echo "----------------------------------------"
+    echo " ⚠ This Fingerprint may require "
+    echo "    an RKP keybox to pass integrity."
+    echo "----------------------------------------"
+fi
+
 printf '\n';

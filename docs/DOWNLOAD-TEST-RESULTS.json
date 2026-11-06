@@ -28,7 +28,11 @@
     "result": "PASS"
   },
   {
-    "test": "All three native ABI libraries come from official v45, with only fixed-width module-path relocation",
+    "test": "All three native ABI libraries come from official v46, with only fixed-width module-path relocation",
+    "result": "PASS"
+  },
+  {
+    "test": "Bundled DEX matches the v46 release and accompanies the three v46 native payloads",
     "result": "PASS"
   },
   {
@@ -36,7 +40,7 @@
     "result": "PASS"
   },
   {
-    "test": "Actual v45 action stops on failed download, fingerprint, target or patch stage and never reports false completion",
+    "test": "Actual v46 action stops on failed download, fingerprint, target or patch stage and never reports false completion",
     "result": "PASS"
   }
 ]

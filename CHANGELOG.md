@@ -1,5 +1,11 @@
 # v1.1 — Integrity Box v45, repair downloads and manager updates
 
+## v1.2
+
+- Bundled Integrity Box v46 by MeowDump alongside Tricky Store OSS v3.1.0 by beakthoven.
+- Updated the DEX, three native libraries, fingerprint profiles and migration logic. Imported upstream fixes for generated system properties and AVB version handling.
+- Retained the ForeverStrong WebUI, bundled OSS routing, download fallback and native manager update feed.
+
 See [v1.1 release notes](docs/RELEASE-NOTES.md). Verified release payload upgrade; unconditional bounded HTTPS fallback; explicit repair failure propagation; atomic validated keybox installs; standard manager update feed and validated release workflow.
 
 # compat-r4 — root manager compatibility, v44 retained

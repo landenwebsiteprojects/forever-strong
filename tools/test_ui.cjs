@@ -39,8 +39,17 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
  await page.click('[data-page=diagnostics]');await page.click('#check-health');await page.waitForTimeout(80);if(!(await page.textContent('#health-output')).includes('sanitized'))throw Error('Diagnostics UI failed');
  await page.click('[data-page=settings]');await page.waitForTimeout(80);if(!await page.isChecked('[data-flag=safemode]'))throw Error('Flag reporting failed');
  results.push({test:'Diagnostics and persistent flag reporting',result:'PASS'});
+ async function openToolFrame(name){
+  await page.evaluate(id=>openTool(id),name);
+  await page.waitForFunction(id=>{
+   const frame=document.getElementById('tool-frame');
+   return frame.contentDocument?.readyState==='complete'&&frame.contentWindow.location.pathname===`/${id}/index.html`;
+  },name);
+  const element=await page.locator('#tool-frame').elementHandle();
+  return element.contentFrame();
+ }
  const names=await page.evaluate(()=>toolDefinitions.map(x=>x[0]));
- for(const name of names){const before=errors.length;await page.evaluate(id=>openTool(id),name);await page.waitForTimeout(name==='RepairMode'?1200:200);const frame=page.frames().find(f=>f.url().includes('/'+name+'/'));if(!frame)throw Error('Missing frame '+name);
+ for(const name of names){const before=errors.length;const frame=await openToolFrame(name);
   const bindingErrors=await frame.evaluate(()=>[...document.querySelectorAll('[onclick],[onchange]')].filter(e=>e.hasAttribute('onclick')&&typeof e.onclick!=='function').map(e=>e.getAttribute('onclick')));
   if(bindingErrors.length)throw Error('Invalid inline bindings: '+name);
   const hidden=await frame.locator('.he-component-header').count();const width=await frame.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,text:document.body.innerText}));
@@ -48,17 +57,15 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
   if(name==='Control')await page.screenshot({path:path.resolve(__dirname,'../../previews/UI-CONTROL-TEST-FIXTURE.png')});
   if(await page.locator('#confirm-dialog[open]').count())await page.click('#cancel-confirm');
  }
- await page.evaluate(()=>openTool('RepairMode'));await page.waitForTimeout(150);
- const repair=page.frames().find(f=>f.url().includes('/RepairMode/'));
- if(!await repair.locator('#repair-button').isEnabled())throw Error('Bundled repair incorrectly unavailable');
+ const repair=await openToolFrame('RepairMode');
+ await repair.locator('#repair-button:enabled').waitFor();
  await repair.click('#repair-button');await page.click('#accept-confirm');
  await repair.waitForFunction(()=>document.getElementById('repair-status').textContent.startsWith('Repair workflow completed'));
  const routed=await page.evaluate(()=>window.__commands);
  if(!routed.some(cmd=>cmd.includes("'repair'")))throw Error('Repair did not route to unified controller');
  if(routed.some(cmd=>cmd.includes('/modules/tricky_store/service.sh')))throw Error('Stale standalone repair path executed');
  results.push({test:'Repair button detects bundled OSS without standalone module and routes to unified repair backend',result:'PASS'});
- await page.evaluate(()=>openTool('TrickyStore'));await page.waitForTimeout(100);
- const scope=page.frames().find(f=>f.url().includes('/TrickyStore/'));
+ const scope=await openToolFrame('TrickyStore');
  const preserved=await scope.evaluate(()=>{normalizeTargets(['com.example.leaf?','com.example.generate!','com.example.auto']);targetSet=new Set(['com.example.leaf','com.example.generate','com.example.auto','com.example.new']);return targetsForWrite();});
  if(!preserved.includes('com.example.leaf?')||!preserved.includes('com.example.generate!')||!preserved.includes('com.example.auto'))throw Error('Scope editor lost explicit modes');
  results.push({test:'Alternate scope editor preserves leaf/generation/automatic target modes',result:'PASS'});
@@ -69,10 +76,8 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
  for(const width of [320,390,480]){
   await page.setViewportSize({width,height:844});
   for(const name of names){
-   await page.evaluate(id=>openTool(id),name);
-   await page.waitForFunction(id=>{const iframe=document.getElementById('tool-frame');try{return iframe.contentDocument?.readyState==='complete'&&iframe.contentWindow.location.pathname.includes('/'+id+'/');}catch{return false;}},name);
+   const frame=await openToolFrame(name);
    await page.waitForTimeout(150);
-   const frame=page.frames().find(f=>f.url().includes('/'+name+'/'));
    const geometry=await frame.evaluate(()=>{
     const visible=e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
     const escaped=[];
@@ -87,8 +92,8 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
   }
   results.push({test:`All 20 controls at ${width}px: no page overflow or property-row children outside cards`,result:'PASS'});
  }
- await page.setViewportSize({width:390,height:844});await page.evaluate(()=>openTool('PropSpoofer'));await page.waitForTimeout(200);
- const props=page.frames().find(f=>f.url().includes('/PropSpoofer/'));
+ await page.setViewportSize({width:390,height:844});
+ const props=await openToolFrame('PropSpoofer');
  const search=await props.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,cy:(r.top+r.bottom)/2};};return {icon:box(document.querySelector('.universal-search-icon')),field:box(document.getElementById('universalSearchInput')),clear:box(document.querySelector('.universal-search-clear'))};});
  if(search.icon.right>search.field.left||search.field.right>search.clear.left||Math.abs(search.icon.cy-search.clear.cy)>2)throw Error('Search icon/input/clear alignment failed');
  await props.fill('#universalSearchInput','ro.system.build.fingerprint');await props.click('.universal-search-clear');if(await props.inputValue('#universalSearchInput')!=='')throw Error('Clear search action failed');
@@ -108,8 +113,7 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
  results.push({test:'Search icon/input/X share a row, clear action works, Nuke/Spoof align, long labels wrap',result:'PASS'});
  await page.evaluate(()=>navigate('settings'));await page.click('[data-theme="#ad8bfa"]');await page.reload();await page.waitForSelector('.notice.connected');
  if(await page.evaluate(()=>fsTheme.read().accent)!=='#ad8bfa')throw Error('Theme did not survive reload');
- await page.evaluate(()=>openTool('PropSpoofer'));await page.waitForTimeout(180);
- const themed=page.frames().find(f=>f.url().includes('/PropSpoofer/'));
+ const themed=await openToolFrame('PropSpoofer');
  if((await themed.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent'))).trim()!=='#ad8bfa')throw Error('Theme did not reach embedded tool');
  await page.evaluate(()=>navigate('settings'));await page.click('#reset-appearance');
  if(await page.inputValue('#theme-background')!=='#151515'||await page.inputValue('#theme-accent')!=='#ff7900')throw Error('Theme reset failed');
@@ -123,8 +127,8 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
  results.push({test:'ForeverStrong headline, Halloween Edition badge and locally bundled dashboard backdrop',result:'PASS'});
  const perAppLayouts=[];
  for(const width of [320,390,480,720]){
-  await page.setViewportSize({width,height:1000});await page.evaluate(()=>openTool('Pixel'));await page.waitForTimeout(180);
-  const pixel=page.frames().find(f=>f.url().includes('/Pixel/'));
+  await page.setViewportSize({width,height:1000});
+  const pixel=await openToolFrame('Pixel');
   await pixel.evaluate(()=>{
    zygiskExists=true;document.getElementById('lockedOverlay').classList.remove('show');
    cachedApps=[{pkg:'com.example.alpha',label:'Example Alpha'},{pkg:'com.example.long.application.package.name',label:'An application with a long readable name'},{pkg:'com.example.literal',label:'<img src=x onerror=alert(1)>'}];

@@ -151,16 +151,19 @@ if [ -z "$DEVICE_INITIAL_SDK_INT" -o "$DEVICE_INITIAL_SDK_INT" = "null" ]; then
   DEVICE_INITIAL_SDK_INT=25;
 fi;
 
-ADVSETTINGS="spoofBuild spoofProps spoofApps spoofProvider spoofSignature spoofVendingFinger spoofVendingSdk verboseLogs";
+ADVSETTINGS="spoofBuild spoofProps spoofApps spoofPixel spoofPhotos spoofPatch spoofProvider spoofSignature spoofVendingFinger spoofVendingSdk verboseLogs";
 
 spoofBuild=1;
 spoofProps=1;
 spoofApps=0;
-spoofProvider=1;
+spoofProvider=0;
 spoofSignature=0;
 spoofVendingFinger=0;
 spoofVendingSdk=0;
 verboseLogs=0;
+spoofPixel=0;
+spoofPhotos=0;
+spoofPatch=0;
 
 keep_advanced() {
   if grep -qE "verboseLogs|VERBOSE_LOGS" "$1"; then

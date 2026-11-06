@@ -1,10 +1,10 @@
-# ForeverStrong v1.1
+# ForeverStrong v1.2
 
-ForeverStrong combines **Integrity Box v45 by [MeowDump](https://github.com/MeowDump/Integrity-Box)** and **Tricky Store OSS v3.1.0 by [beakthoven](https://github.com/beakthoven/TrickyStoreOSS)** into one module with a shared charcoal and orange WebUI.
+ForeverStrong combines **Integrity Box v46 by [MeowDump](https://github.com/MeowDump/Integrity-Box)** and **Tricky Store OSS v3.1.0 by [beakthoven](https://github.com/beakthoven/TrickyStoreOSS)** into one module with a shared charcoal and orange WebUI.
 
-[Download v1.1](https://github.com/landenwebsiteprojects/forever-strong/releases/download/v1.1/ForeverStrong-v1.1.zip) · [Releases](https://github.com/landenwebsiteprojects/forever-strong/releases) · [Release notes](docs/RELEASE-NOTES.md) · [Validation](docs/V1.1-VALIDATION.md)
+[Download v1.2](https://github.com/landenwebsiteprojects/forever-strong/releases/download/v1.2/ForeverStrong-v1.2.zip) · [Releases](https://github.com/landenwebsiteprojects/forever-strong/releases) · [Release notes](docs/RELEASE-NOTES.md) · [Payload provenance](docs/V46-PROVENANCE.json)
 
-Install v1.1 over the existing ForeverStrong module, then reboot. The internal module ID remains `halloweenedition`. Existing shared configuration and app keys are retained. ARM64, ARMv7 and x86_64 use v45 payloads; v45 drops legacy 32-bit x86. Root managers and external Zygisk loader requirements remain as documented below. Real-phone boot and injection validation remain pending.
+Install v1.2 over the existing ForeverStrong module, then reboot. The internal module ID remains `halloweenedition`. Existing shared configuration and app keys are retained. ARM64, ARMv7 and x86_64 use v46 payloads; 32-bit x86 is unsupported. Root managers and external Zygisk loader requirements remain as documented below. Real-phone boot and injection validation remain pending.
 
 ## Updates in your root manager
 
@@ -14,7 +14,7 @@ To publish the next version, change `version` and increase `versionCode` in `mod
 
 ## Repair downloads
 
-The official v45 release still uses the published GitHub `archive/Megatron` asset. GitHub's tagged source file differs from the packaged release; release payload provenance is recorded in `docs/V45-PROVENANCE.json`. Downloads use automatic tool fallbacks and explicit network/DNS failure reporting. They preserve HTTPS verification and do not alter global Android DNS. A failed download does not replace the active keybox or fingerprint configuration. Offline XML/key-pair validation precedes atomic keybox replacement. Existing target/patch replacement remains opt-in.
+Repair uses the same upstream GitHub asset as v1.1. Integrity Box v46 release payload provenance is recorded in `docs/V46-PROVENANCE.json`. Downloads use automatic tool fallbacks and explicit network/DNS failure reporting. They preserve HTTPS verification and do not alter global Android DNS. A failed download does not replace the active keybox or fingerprint configuration. Offline XML/key-pair validation precedes atomic keybox replacement. Existing target/patch replacement remains opt-in.
 
 Future upstream security patches, bug fixes and compatibility improvements are planned. This release does not promise a particular Play Integrity verdict.
 
