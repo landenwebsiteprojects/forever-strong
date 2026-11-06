@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -84,11 +84,16 @@ jobs:
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "ForeverStrong $RELEASE_TAG" --notes-file docs/RELEASE-NOTES.md ../release/*
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,assets,isDraft
+      - name: Stage release files if publication fails
+        if: failure()
+        run: |
+          mkdir -p ci-release-evidence
+          if [ -d ../release ]; then cp -a ../release/. ci-release-evidence/; fi
       - name: Retain build evidence if publication fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: foreverstrong-build-evidence
           path: |
-            ../release/
+            ci-release-evidence/
             docs/*TEST*RESULTS.json

@@ -40,13 +40,14 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
  await page.click('[data-page=settings]');await page.waitForTimeout(80);if(!await page.isChecked('[data-flag=safemode]'))throw Error('Flag reporting failed');
  results.push({test:'Diagnostics and persistent flag reporting',result:'PASS'});
  async function openToolFrame(name){
-  await page.evaluate(id=>openTool(id),name);
-  await page.waitForFunction(id=>{
-   const frame=document.getElementById('tool-frame');
-   return frame.contentDocument?.readyState==='complete'&&frame.contentWindow.location.pathname===`/${id}/index.html`;
-  },name);
   const element=await page.locator('#tool-frame').elementHandle();
-  return element.contentFrame();
+  const toolFrame=await element.contentFrame();
+  const [frame]=await Promise.all([
+   page.waitForEvent('framenavigated',frame=>frame===toolFrame&&new URL(frame.url()).pathname===`/${name}/index.html`),
+   page.evaluate(id=>openTool(id),name)
+  ]);
+  await frame.waitForLoadState('load');
+  return frame;
  }
  const names=await page.evaluate(()=>toolDefinitions.map(x=>x[0]));
  for(const name of names){const before=errors.length;const frame=await openToolFrame(name);
