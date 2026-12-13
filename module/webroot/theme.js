@@ -1,6 +1,6 @@
 /* Appearance is local to this WebUI host; shared with all embedded controls. */
 (() => {
- const KEY='fs-theme-v1',defaults={background:'#151515',accent:'#ff7900'};
+ const KEY='fs-theme-v1',defaults={background:'#081915',accent:'#f2cd88'};
  const valid=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
  const hex=values=>'#'+values.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');

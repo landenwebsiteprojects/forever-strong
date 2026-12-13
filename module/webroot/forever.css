@@ -101,3 +101,65 @@ body.component{background:var(--bg)!important;padding:24px;overflow-x:visible;mi
 .pixel-spoofer .modal-overlay>.modal{width:min(520px,100%);max-height:85dvh;overflow:auto;background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:18px}
 @media(min-width:640px){.pixel-spoofer .apps-toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:350px){.pixel-spoofer #appsCard{padding:12px}.pixel-spoofer .apps-title{font-size:13px;gap:5px}.pixel-spoofer #sysBtn{font-size:10px;gap:5px;padding:8px}.pixel-spoofer .btn-text{font-size:11px;padding:10px 6px}}
+
+/* Repair Center feedback is scoped to the existing live status message. */
+#repair-status {scroll-margin-block:16px;overflow-wrap:anywhere}
+#repair-status[data-progress=running] {
+  display:flex;align-items:center;gap:12px;
+  padding:14px;border:1px solid var(--line);border-radius:14px;
+  color:var(--text);background:var(--surface,var(--bg));font-weight:600;
+}
+#repair-status[data-progress=running]::before {
+  content:"";width:16px;height:16px;flex:none;border-radius:50%;
+  border:2px solid var(--accent);border-inline-end-color:transparent;
+  animation:repair-progress-turn 1s linear infinite;
+}
+@keyframes repair-progress-turn {to {transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce) {
+  #repair-status[data-progress=running]::before {animation:none}
+}
+
+/* Christmas appearance. Match the existing host palette, including custom themes. */
+body.app .release-tag {color:var(--text);font-size:10px;letter-spacing:.08em}
+body.app .release-tag b {color:var(--accent)}
+body.app .topbar {gap:12px;flex-wrap:wrap;height:auto;min-height:64px;padding-block:12px}
+body.app .sidebar nav button.selected {background:var(--accent-soft)}
+body.app .holiday-actions {display:flex;align-items:center;justify-content:end;margin:16px 0}
+body.app button.primary .material-icons {color:inherit}
+body.app .holiday-actions button {min-height:46px;padding-inline:18px}
+body.app .notice:not(.connected) {background:var(--accent-soft);color:var(--text);border-color:var(--line)}
+body.app .theme-swatches {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body.app .theme-swatches button {padding:14px 4px 11px;gap:7px;flex-direction:column;border-color:var(--line);border-radius:14px;font-size:13px;line-height:1.35}
+body.app .theme-swatches button[aria-pressed=true] {border-color:var(--accent);background:var(--accent-soft);color:var(--text);box-shadow:inset 0 0 0 1px var(--accent)}
+body.app .theme-swatch {width:22px;height:22px;box-shadow:-12px 0 var(--one),12px 0 var(--two)}
+body.app #settings .setting {gap:14px;padding-block:16px;min-height:74px}
+body.app #settings .setting small {font-size:13px;line-height:1.52}
+body.app #settings .setting b {font-size:15px;line-height:1.35}
+body.app #settings .setting input[type=checkbox] {width:25px;height:25px}
+body.app .holiday-density label {flex:1;min-width:0}
+body.app .holiday-density output {color:var(--muted);display:inline-block;font-variant-numeric:tabular-nums;font-size:13px}
+body.app input#holiday-snow {min-width:0;width:46%;padding:0;accent-color:var(--accent);cursor:pointer;background:transparent;border:0}
+body.app #settings :is(button,input,select):focus-visible {outline:2px solid var(--text);outline-offset:3px}
+body.app dialog {background:var(--panel);color:var(--text);border-color:var(--line);max-height:88dvh;overflow:auto}
+body.app dialog :is(p,h2) {overflow-wrap:anywhere}
+body.app dialog p {color:var(--text)}
+body.app dialog .eyebrow {color:var(--warm)}
+body.app dialog .button-row {margin-bottom:0}
+body.app dialog .button-row button {flex:1;min-width:6em}
+#repair-status[data-quiet][data-progress=running]::before,
+.reduce-motion #repair-status[data-progress=running]::before {animation:none}
+@media(max-width:640px){
+ body.app .topbar {min-height:54px;padding-block:10px}
+ body.app .release-tag {font-size:9px}
+ body.app .holiday-actions button {width:100%}
+ body.app .theme-swatches {gap:7px}
+ body.app .theme-swatches button {font-size:12px}
+ body.app .panel {padding:17px}
+ body.app #settings .setting {gap:12px}
+ body.app #settings .setting small {font-size:12px}
+ body.app #settings .setting b {font-size:14px}
+ body.app dialog {padding:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.app *,body.app *::before,body.app *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

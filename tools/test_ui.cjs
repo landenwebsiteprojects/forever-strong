@@ -60,8 +60,22 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
  }
  const repair=await openToolFrame('RepairMode');
  await repair.locator('#repair-button:enabled').waitFor();
+ // Observe the UI while the test host handles a simulated operation.
+ await repair.evaluate(()=>{
+  const status=document.getElementById('repair-status');
+  const observer=new MutationObserver(()=>{
+   if(status.dataset.progress!=='running')return;
+   observer.disconnect();
+   requestAnimationFrame(()=>{
+    window.sawProgress=!parent.document.getElementById('confirm-dialog').open &&
+      status.getBoundingClientRect().height>0 && status.textContent==='Repair in progress…';
+   });
+  });
+  observer.observe(status,{attributes:true,attributeFilter:['data-progress']});
+ });
  await repair.click('#repair-button');await page.click('#accept-confirm');
  await repair.waitForFunction(()=>document.getElementById('repair-status').textContent.startsWith('Repair workflow completed'));
+ if(!await repair.evaluate(()=>window.sawProgress===true && !document.getElementById('repair-status').hasAttribute('data-progress')))throw Error('Expected visible progress after confirmation and cleanup on completion');
  const routed=await page.evaluate(()=>window.__commands);
  if(!routed.some(cmd=>cmd.includes("'repair'")))throw Error('Repair did not route to unified controller');
  if(routed.some(cmd=>cmd.includes('/modules/tricky_store/service.sh')))throw Error('Stale standalone repair path executed');
@@ -112,20 +126,20 @@ const {chromium}=require(process.env.HE_PLAYWRIGHT||'playwright');const fs=requi
  const selected=await props.locator('.duck-row').first().locator('input').isChecked();await props.locator('.duck-row').first().locator('.duck-switch-wrap').click();if(await props.locator('.duck-row').first().locator('input').isChecked()===selected)throw Error('Property switch no longer toggles');
  await page.screenshot({path:path.resolve(__dirname,'../../previews/UI-PROPERTY-ROWS-MOBILE-TEST-FIXTURE.png'),fullPage:true});
  results.push({test:'Search icon/input/X share a row, clear action works, Nuke/Spoof align, long labels wrap',result:'PASS'});
- await page.evaluate(()=>navigate('settings'));await page.click('[data-theme="#ad8bfa"]');await page.reload();await page.waitForSelector('.notice.connected');
- if(await page.evaluate(()=>fsTheme.read().accent)!=='#ad8bfa')throw Error('Theme did not survive reload');
+ await page.evaluate(()=>navigate('settings'));await page.click('[data-theme="#a4deff"]');await page.reload();await page.waitForSelector('.notice.connected');
+ if(await page.evaluate(()=>fsTheme.read().accent)!=='#a4deff')throw Error('Theme did not survive reload');
  const themed=await openToolFrame('PropSpoofer');
- if((await themed.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent'))).trim()!=='#ad8bfa')throw Error('Theme did not reach embedded tool');
+ if((await themed.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent'))).trim()!=='#a4deff')throw Error('Theme did not reach embedded tool');
  await page.evaluate(()=>navigate('settings'));await page.click('#reset-appearance');
- if(await page.inputValue('#theme-background')!=='#151515'||await page.inputValue('#theme-accent')!=='#ff7900')throw Error('Theme reset failed');
+ if(await page.inputValue('#theme-background')!=='#081915'||await page.inputValue('#theme-accent')!=='#f2cd88')throw Error('Theme reset failed');
  const resetGap=await page.locator('#reset-appearance').evaluate(button=>button.getBoundingClientRect().top-document.getElementById('reduce-motion').closest('label').getBoundingClientRect().bottom);if(resetGap<16)throw Error('Restore appearance button crowds Reduce motion');
  await page.locator('#reset-appearance').scrollIntoViewIfNeeded();await page.screenshot({path:path.resolve(__dirname,'../../previews/UI-SETTINGS-MOBILE-TEST-FIXTURE.png'),fullPage:true});
  results.push({test:'Theme color preset persists across reload, reaches embedded pages and resets correctly',result:'PASS'});
- await page.evaluate(()=>navigate('dashboard'));if(!(await page.textContent('.release-tag')).includes('HALLOWEEN EDITION'))throw Error('Edition badge missing');
- if(!(await page.textContent('#dashboard h1')).includes('One module.'))throw Error('Updated headline missing');
- if(!await page.locator('.dashboard-backdrop').evaluate(img=>img.complete&&img.naturalWidth>0))throw Error('Dashboard backdrop did not load');
+ await page.evaluate(()=>navigate('dashboard'));if(!(await page.textContent('.release-tag')).includes('CHRISTMAS EDITION'))throw Error('Edition badge missing');
+ if(!(await page.locator('#holiday-card > h1').textContent()).includes('Merry Christmas'))throw Error('Fallback greeting missing');
+ if(!await page.locator('#holiday-card').evaluate(card=>card.shadowRoot?.querySelector('.tree svg') && card.shadowRoot.querySelector('.greeting')?.getAttribute('aria-label')==='Merry Christmas' && card.clientHeight>0))throw Error('Christmas scene did not load');
  await page.screenshot({path:path.resolve(__dirname,'../../previews/UI-FOREVER-STRONG-MOBILE-TEST-FIXTURE.png'),fullPage:true});
- results.push({test:'ForeverStrong headline, Halloween Edition badge and locally bundled dashboard backdrop',result:'PASS'});
+ results.push({test:'Christmas greeting, edition badge and local artwork',result:'PASS'});
  const perAppLayouts=[];
  for(const width of [320,390,480,720]){
   await page.setViewportSize({width,height:1000});
