@@ -399,7 +399,7 @@ function makeWeather() {
  const storageKey='fs-holiday-display-1';
  let visible=true, paused=false;
  try {
-   const saved=JSON.parse(localStorage.getItem(storageKey));
+   const saved=JSON.parse(window.fsTheme.storage.read(storageKey));
    if (saved && typeof saved.lights==='boolean') lights.checked=saved.lights;
    if (saved && Number.isInteger(saved.snow)) snow.value=saved.snow;
    paused=saved?.paused===true;
@@ -423,7 +423,7 @@ function makeWeather() {
  }
  function save(){
    render();
-   try { localStorage.setItem(storageKey,JSON.stringify({snow:snow.valueAsNumber,lights:lights.checked,paused})); } catch { /* Session only. */ }
+   window.fsTheme.storage.write(storageKey, JSON.stringify({snow:snow.valueAsNumber, lights:lights.checked, paused}));
  }
  function matchSky(){
    const accent=window.fsTheme?.read().accent;
@@ -434,7 +434,9 @@ function makeWeather() {
  landscape();
  makeWeather();
  lights.addEventListener('change',save);
- snow.addEventListener('input',save);
+ // Show the live density while dragging, then persist the final value once.
+ snow.addEventListener('input',render);
+ snow.addEventListener('change',save);
  play.addEventListener('click',()=>{paused=!paused;save();});
  document.getElementById('reset-appearance').addEventListener('click',()=>{
    paused=false;lights.checked=true;snow.value=60;save();

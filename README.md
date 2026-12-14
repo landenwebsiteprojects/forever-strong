@@ -1,4 +1,26 @@
-# ForeverStrong v1.2
+# ForeverStrong 1.3 · Christmas WebUI preview
+
+The dashboard features a snowy village, an illuminated tree and a pause button. Open **Appearance** to try Evergreen, Frost or Berry, adjust snowfall and lights, or turn on **Reduce motion**. The interface follows the system motion preference.
+
+This branch changes the interface only. The underlying module remains v1.2 with Integrity Box v46 and Tricky Store OSS v3.1.0. The release and update feed are unchanged.
+
+### Try the appearance controls offline
+
+Run these commands from the repository root with Node.js installed.
+
+```sh
+node tools/preview_christmas.cjs > ForeverStrong-1.3-Christmas.html
+```
+
+Open the HTML file in a browser. The preview includes the dashboard artwork and appearance controls. It has no device bridge or external assets. Changes stay on the page if the browser blocks storage.
+
+### Check the UI
+
+With Playwright and Chromium available, run `node tools/test_christmas.cjs`. To select a system Chromium binary, set `HE_CHROME` to its path. The test uses an in-memory page and rejects unexpected requests. It checks five viewport widths (320, 375, 430, 768 and 1280 pixels), palettes, motion, reset, saved preferences and unavailable storage. These checks cover the interface only. Device behavior and security verdicts are outside the test.
+
+---
+
+## Published module v1.2
 
 ForeverStrong combines **Integrity Box v46 by [MeowDump](https://github.com/MeowDump/Integrity-Box)** and **Tricky Store OSS v3.1.0 by [beakthoven](https://github.com/beakthoven/TrickyStoreOSS)** into one module with a shared charcoal and orange WebUI.
 
